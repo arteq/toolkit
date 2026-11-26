@@ -65,8 +65,11 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'  # lowercase input matche
 # Fuzzy finder
 # =========================================================
 
-# Ubuntu / Debian
-if [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
+# fzf >= 0.48 ships built-in shell integration; older distro packages
+# provide example files instead.
+if (( $+commands[fzf] )) && fzf --zsh >/dev/null 2>&1; then
+  source <(fzf --zsh)
+elif [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
   source /usr/share/doc/fzf/examples/key-bindings.zsh
   source /usr/share/doc/fzf/examples/completion.zsh
 fi

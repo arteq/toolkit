@@ -73,6 +73,16 @@ nvim --version
 ## Oh My Posh
 `curl -s https://ohmyposh.dev/install.sh | bash -s`
 
+## NVM (node version manager)
+Installed automatically by `install.sh` into `~/.local/share/nvm` (outside the
+repository; `NVM_DIR` is exported in `config/zsh/zshenv`), together with the
+latest Node LTS. Manual equivalent:
+```sh
+export NVM_DIR="$HOME/.local/share/nvm"
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | PROFILE=/dev/null bash
+. "$NVM_DIR/nvm.sh" && nvm install --lts
+```
+
 ## Update default shell
 ```sh
 which zsh
@@ -81,25 +91,39 @@ chsh
 
 
 ## Run install script
-`./install.sh`
+```sh
+git clone <repo url> ~/.toolkit
+~/.toolkit/install.sh
+```
 
-The script moves the repository to `~/.toolkit`, creates the required
-directories, links the config files (existing targets are renamed to
-`<name>.<unix timestamp>`) and installs the Neovim plugins.
+The script is idempotent. It:
+1. moves the repository to `~/.toolkit` (if it is elsewhere),
+2. creates the required directories,
+3. links the config **file by file** into real directories
+   (`~/.config/{zsh,git,herdr,nvim}`, `~/.zshenv`, `~/.gitconfig`,
+   `~/.tmux.conf`); existing targets are renamed to `<name>.<unix timestamp>`,
+4. installs nvm + Node LTS and the Neovim plugins,
+5. prints (does not install) any missing external tools.
+
+Directories are deliberately **not** symlinked into the repo: runtime files
+written by apps (herdr logs/sockets/session, nvim history, ...) land in the real
+`~/.config/<tool>` directory, so `git status` in the repo only ever shows real
+changes. New files added under `config/<tool>/` are linked on the next
+`install.sh` run; links to removed files are pruned.
+
+Upgrading from the old layout (whole directories symlinked): `install.sh`
+converts them to real directories and moves runtime files out of the repo.
 
 ### Manual install
+Only for reference; `install.sh` does all of this.
 ```sh
-mv <repo dir> ~/.toolkit
+mkdir -p ~/.config/{zsh,git,herdr,nvim} ~/.local/state/zsh ~/.local/share/zsh/plugins ~/.cache/zsh
 
-mkdir -p ~/.config
-mkdir -p ~/.local/state/zsh
-mkdir -p ~/.local/share/zsh/plugins
-mkdir -p ~/.cache/zsh
-
-ln -s ~/.toolkit/config/zsh ~/.config/zsh
-ln -s ~/.toolkit/config/git ~/.config/git
-ln -s ~/.toolkit/config/herdr ~/.config/herdr
-ln -s ~/.toolkit/config/nvim ~/.config/nvim
+for f in ~/.toolkit/config/zsh/*; do ln -s "$f" ~/.config/zsh/; done   # + .zshrc, minus zshenv
+ln -s ~/.toolkit/config/git/gitcommit ~/.config/git/gitcommit
+ln -s ~/.toolkit/config/git/ignore ~/.config/git/ignore
+ln -s ~/.toolkit/config/herdr/config.toml ~/.config/herdr/config.toml
+for f in ~/.toolkit/config/nvim/*; do ln -s "$f" ~/.config/nvim/; done
 ln -s ~/.toolkit/config/zsh/zshenv ~/.zshenv
 ln -s ~/.toolkit/config/git/gitconfig ~/.gitconfig
 ln -s ~/.toolkit/config/tmux/tmux.conf ~/.tmux.conf

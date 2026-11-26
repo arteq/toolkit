@@ -2,8 +2,7 @@
 # nvm/node/npm/npx. The wrappers remove themselves, load the real nvm,
 # then re-dispatch the original command with its arguments.
 
-export NVM_DIR="$HOME/.nvm"
-export NVM_SYMLINK_CURRENT=true
+# NVM_DIR and NVM_SYMLINK_CURRENT are exported in zshenv.
 
 _lazynvm_cmds=(nvm node npm npx)
 

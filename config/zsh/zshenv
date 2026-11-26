@@ -8,6 +8,11 @@ export XDG_CACHE_HOME="$HOME/.cache"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_STATE_HOME="$HOME/.local/state"
 
+# ---------- Node (nvm) ----------
+# Single source of truth for the nvm location; install.sh installs it here.
+export NVM_DIR="$XDG_DATA_HOME/nvm"
+export NVM_SYMLINK_CURRENT=true
+
 # ---------- Editor ----------
 # Default editor used by git, crontab, etc.
 export EDITOR="nvim"
@@ -20,4 +25,4 @@ export GPG_TTY=$(tty)
 
 # ---------- PATH ----------
 # Personal binaries/scripts
-export PATH="$HOME/.bin:$HOME/.local/bin:$HOME/.nvm/current/bin:$PATH"
+export PATH="$HOME/.bin:$HOME/.local/bin:$NVM_DIR/current/bin:$PATH"
