@@ -149,6 +149,8 @@ export NVM_SYMLINK_CURRENT=true
 if [ ! -s "$NVM_DIR/nvm.sh" ]; then
     if command -v curl >/dev/null 2>&1; then
         installing "Installing nvm $NVM_VERSION into $NVM_DIR"
+        # Make sure the target (and its parents, e.g. ~/.local/share) exists
+        mkdir -p "$NVM_DIR"
         if curl -fsSo- "https://raw.githubusercontent.com/nvm-sh/nvm/$NVM_VERSION/install.sh" \
             | PROFILE=/dev/null bash; then
             ok "nvm installed"
